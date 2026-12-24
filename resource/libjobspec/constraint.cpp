@@ -297,17 +297,10 @@ ComparisonConstraint::ComparisonConstraint (const std::string &operation, const 
 
 bool ComparisonConstraint::match (const Flux::resource_model::resource_t &r) const
 {
-    auto it = r.properties.find (property);
-    if (it == r.properties.end ())
+    auto it = r.numeric_properties.find (property);
+    if (it == r.numeric_properties.end ())
         return false;
-
-    double value;
-    auto [ptr, ec] = std::from_chars (
-        it->second.data (), it->second.data () + it->second.size (), value);
-    if (ec != std::errc {} || ptr != it->second.data () + it->second.size ())
-        return false;
-    if (!std::isfinite (value))
-        return false;
+    const double value = it->second;
 
     switch (op) {
         case comp_op_t::LT:

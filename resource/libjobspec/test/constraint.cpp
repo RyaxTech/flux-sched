@@ -28,7 +28,7 @@ struct resource : Flux::resource_model::resource_t {
     resource () {};
     void add_property (std::string name, std::string value)
     {
-        properties.insert (std::pair<std::string, std::string> (name, value));
+        set_property (name, value);
     }
 };
 
@@ -408,10 +408,30 @@ void test_validate ()
     }
 }
 
+// The outcome must follow every change of the property value
+void test_property_update ()
+{
+    resource r;
+    auto c = constraint_parser (YAML::Load ("{\"gt\": [{\"property\": \"p\", \"value\": 50}]}"));
+
+    ok (!c->match (r), "comparison does not match when the property is unset");
+    r.set_property ("p", "100");
+    ok (c->match (r), "comparison matches once the property is set to 100");
+    r.set_property ("p", "10");
+    ok (!c->match (r), "comparison does not match after an update to 10");
+    r.set_property ("p", "abc");
+    ok (!c->match (r), "comparison does not match after an update to abc");
+    r.set_property ("p", "100");
+    ok (c->match (r), "comparison matches after an update back to 100");
+    r.erase_property ("p");
+    ok (!c->match (r), "comparison does not match once the property is erased");
+}
+
 int main (int ac, char *argv[])
 {
     plan (NO_PLAN);
     test_match ();
+    test_property_update ();
     test_validate ();
     done_testing ();
     return 0;

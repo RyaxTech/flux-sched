@@ -929,7 +929,6 @@ static void set_property_request_cb (flux_t *h,
     size_t pos;
     std::shared_ptr<resource_ctx_t> ctx = getctx ((flux_t *)arg);
     std::map<std::string, std::vector<vtx_t>>::const_iterator it;
-    std::pair<std::map<std::string, std::string>::iterator, bool> ret;
     vtx_t v;
 
     if (!(not_found = json_array ())) {
@@ -1008,14 +1007,7 @@ static void set_property_request_cb (flux_t *h,
         }
 
         for (auto &v : it->second) {
-            ret = ctx->db->resource_graph[v].properties.insert (
-                std::pair<std::string, std::string> (property_key, property_value));
-
-            if (ret.second == false) {
-                ctx->db->resource_graph[v].properties.erase (property_key);
-                ctx->db->resource_graph[v].properties.insert (
-                    std::pair<std::string, std::string> (property_key, property_value));
-            }
+            ctx->db->resource_graph[v].set_property (property_key, property_value);
         }
     }
 
@@ -1112,7 +1104,7 @@ static void remove_property_request_cb (flux_t *h,
         }
 
         for (auto &v : it->second) {
-            ctx->db->resource_graph[v].properties.erase (property_key);
+            ctx->db->resource_graph[v].erase_property (property_key);
         }
     }
 

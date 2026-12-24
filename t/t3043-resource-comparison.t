@@ -102,6 +102,18 @@ test_expect_success 'comparison: two jobs fill the two cores of node1, third fai
 	grep "No matching resources found" 007.R.out
 '
 
+test_expect_success 'comparison: set-property updates the compared value' '
+	cat <<-EOF > cmds008 &&
+	set-property /tiny0/node0 cpu_freq=2000
+	set-property /tiny0/node1 cpu_freq=3200
+	match allocate job.ge3000.json
+	quit
+	EOF
+	${query} -L ${jgf} -f jgf -S CA -P high -F rv1_nosched -t 008.R.out < cmds008 &&
+	host=$(cat 008.R.out | grep -v INFO | jq -r ".execution.nodelist[]") &&
+	test "${host}" = "node1"
+'
+
 #
 # R round-trip (rv1exec reader)
 #

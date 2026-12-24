@@ -106,7 +106,8 @@ vtx_t resource_reader_rv1exec_t::add_vertex (resource_graph_t &g,
     g[v].paths[subsys] = prefix + "/" + g[v].name;
     g[v].idata.member_of[subsys] = "*";
     g[v].status = resource_pool_t::status_t::UP;
-    g[v].properties = props;
+    for (const auto &[key, value] : props)
+        g[v].set_property (key, value);
 
     // Indexing for fast look-up
     m.by_path[g[v].paths[subsys]].push_back (v);

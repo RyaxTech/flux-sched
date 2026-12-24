@@ -787,16 +787,7 @@ int cmd_set_property (std::shared_ptr<detail::resource_query_t> &ctx,
         out << "Couldn't find path " << resource_path << " in resource graph." << std::endl;
     } else {
         for (auto &v : it->second) {
-            /* Note that map.insert () does not insert if the key exists.
-             * Assuming we want to update the value though, we do an erase
-             * before we insert. */
-
-            if (ctx->db->resource_graph[v].properties.find (property_key)
-                != ctx->db->resource_graph[v].properties.end ()) {
-                ctx->db->resource_graph[v].properties.erase (property_key);
-            }
-            ctx->db->resource_graph[v].properties.insert (
-                std::pair<std::string, std::string> (property_key, property_value));
+            ctx->db->resource_graph[v].set_property (property_key, property_value);
         }
     }
     return 0;

@@ -515,12 +515,15 @@ vtx_t resource_reader_jgf_t::create_vtx (resource_graph_t &g, const fetch_helper
     g[v].status = fetcher.status;
     g[v].id = fetcher.get_proper_id ();
     g[v].name = fetcher.get_proper_name ();
-    g[v].properties = fetcher.properties;
+    for (const auto &[key, value] : fetcher.properties)
+        g[v].set_property (key, value);
     if (g[v].type == node_rt || g[v].type == storage_node_rt) {
         auto properties = m_node_properties.find (g[v].rank);
         if (properties != m_node_properties.end ()) {
-            for (const auto &property : properties->second)
-                g[v].properties.emplace (property);
+            for (const auto &property : properties->second) {
+                if (!g[v].properties.contains (property.first))
+                    g[v].set_property (property.first, property.second);
+            }
         }
     }
     g[v].paths = fetcher.paths;
