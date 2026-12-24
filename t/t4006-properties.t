@@ -303,6 +303,18 @@ test_expect_success 'full success response reports an empty not_found list' "
 	test_cmp expected rp.full
 "
 
+test_expect_success 'comparison constraint follows set-property and remove-property' '
+	flux submit --setattr=system.constraints="{\"ge\":[{\"property\":\"freq\",\"value\":3000}]}" \
+		--dry-run hostname > freq.json &&
+	flux ion-resource set-property /tiny0/rack0/node0 freq=3600 &&
+	flux ion-resource match allocate freq.json &&
+	flux ion-resource set-property /tiny0/rack0/node0 freq=2400 &&
+	test_must_fail flux ion-resource match allocate freq.json &&
+	flux ion-resource set-property /tiny0/rack0/node0 freq=3600 &&
+	flux ion-resource remove-property /tiny0/rack0/node0 freq &&
+	test_must_fail flux ion-resource match allocate freq.json
+'
+
 test_expect_success 'removing resource works' '
 	remove_resource
 '

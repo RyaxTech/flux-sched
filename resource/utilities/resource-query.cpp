@@ -364,7 +364,7 @@ static void flatten (resource_graph_t &fg,
         for (auto &kv : fg[*vi].properties) {
             if (properties[*vi].size () > 1)
                 properties[*vi] += ",";
-            properties[*vi] += kv.first + "=" + kv.second;
+            properties[*vi] += kv.first + "=" + kv.second.str ();
         }
         properties[*vi] += "}";
     }

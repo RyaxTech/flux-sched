@@ -179,10 +179,10 @@ std::string diff (const resource_pool_t &r, const fetch_helper_t &f)
     if (r.properties != f.properties) {
         sstream << " properties=(";
         for (const auto &kv : r.properties)
-            sstream << kv.first << "=" << kv.second << " ";
+            sstream << kv.first << "=" << kv.second.str () << " ";
         sstream << ", ";
         for (const auto &kv : f.properties)
-            sstream << kv.first << "=" << kv.second << " ";
+            sstream << kv.first << "=" << kv.second.str () << " ";
         sstream << ")";
     }
     if (r.paths != f.paths) {

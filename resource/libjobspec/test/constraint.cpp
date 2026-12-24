@@ -408,10 +408,30 @@ void test_validate ()
     }
 }
 
+// The outcome must follow every change of the property value
+void test_property_update ()
+{
+    resource r;
+    auto c = constraint_parser (YAML::Load ("{\"gt\": [{\"property\": \"p\", \"value\": 50}]}"));
+
+    ok (!c->match (r), "comparison does not match when the property is unset");
+    r.properties["p"] = std::string ("100");
+    ok (c->match (r), "comparison matches once the property is set to 100");
+    r.properties["p"] = std::string ("10");
+    ok (!c->match (r), "comparison does not match after an update to 10");
+    r.properties["p"] = std::string ("abc");
+    ok (!c->match (r), "comparison does not match after an update to abc");
+    r.properties["p"] = std::string ("100");
+    ok (c->match (r), "comparison matches after an update back to 100");
+    r.properties.erase ("p");
+    ok (!c->match (r), "comparison does not match once the property is erased");
+}
+
 int main (int ac, char *argv[])
 {
     plan (NO_PLAN);
     test_match ();
+    test_property_update ();
     test_validate ();
     done_testing ();
     return 0;

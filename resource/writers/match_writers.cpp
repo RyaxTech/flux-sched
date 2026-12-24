@@ -803,8 +803,8 @@ int rlite_match_writers_t::emit_gatherer (const resource_graph_t &g, const vtx_t
         // emit properties
         for (auto &kv : g[u].properties) {
             std::string prop = kv.first;
-            if (kv.second != "")
-                prop = prop + "=" + kv.second;
+            if (kv.second.str () != "")
+                prop = prop + "=" + kv.second.str ();
             if (m_gl_prop_gatherer.find (prop) == m_gl_prop_gatherer.end ()) {
                 auto ret = m_gl_prop_gatherer.insert (
                     std::pair<std::string, std::vector<int64_t>> (prop, std::vector<int64_t> ()));
