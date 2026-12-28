@@ -172,27 +172,68 @@ test_expect_success 'rv1exec: a valueless property still matches' '
 	test "$(rv1exec_match ssd)" = "node1"
 '
 
-# Same guards as set-property (resource/modules/resource.cpp), so the two
-# directions agree: split on the first = only, and a leading or trailing =
-# is not a split at all. get-property prints one "key=value" line per entry.
+# get-property prints one "key=value" line per entry.
 test_expect_success 'rv1exec: name=value splits on the first = only' '
 	flux R encode --hosts=node0 --cores=0-1 \
 		--property="power=450:0" --property="ssd:0" \
-		--property="badprop=1=class=random:0" \
-		--property="=450:0" --property="power=:0" > edge.R.json &&
+		--property="badprop=1=class=random:0" > edge.R.json &&
 	cat <<-EOF > cmds.edge &&
 	get-property /cluster0/node0
 	quit
 	EOF
 	${query} -L edge.R.json -f rv1exec -S CA -P high < cmds.edge > edge.out &&
 	cat <<-EOF > edge.expected &&
-	=450=
 	badprop=1=class=random
 	power=450
-	power==
 	ssd=
 	EOF
 	test_cmp edge.expected edge.out
+'
+
+# rv1exec_properties <properties>: load node[0-1] with the given RFC 20
+# properties and print those of node0.
+rv1exec_properties() {
+	flux R encode --hosts=node[0-1] --cores=0-1 | \
+		jq --argjson p "$1" ".execution.properties = \$p" > rfc20.R.json &&
+	printf "get-property /cluster0/node0\nquit\n" | \
+		${query} -L rfc20.R.json -f rv1exec -S CA -P high
+}
+
+# rv1exec_rejects <properties> <message>: loading them fails with message.
+rv1exec_rejects() {
+	test_must_fail rv1exec_properties "$1" 2> rfc20.err &&
+	grep "$2" rfc20.err
+}
+
+test_expect_success 'rv1exec: two values for a property on one rank is an error' '
+	rv1exec_rejects "{\"power=450\":\"0-1\", \"power=300\":\"0\"}" \
+		"power.* has more than one value on rank 0"
+'
+
+test_expect_success 'rv1exec: different values on different ranks are accepted' '
+	echo "power=450" > ranks.expected &&
+	rv1exec_properties "{\"power=450\":\"0\", \"power=300\":\"1\"}" > ranks.out &&
+	test_cmp ranks.expected ranks.out
+'
+
+test_expect_success 'rv1exec: a value is kept whether the bare name comes before or after' '
+	echo "power=450" > bare.expected &&
+	rv1exec_properties "{\"power\":\"0\", \"power=450\":\"0\"}" > bare1.out &&
+	test_cmp bare.expected bare1.out &&
+	rv1exec_properties "{\"power=450\":\"0\", \"power\":\"0\"}" > bare2.out &&
+	test_cmp bare.expected bare2.out
+'
+
+test_expect_success 'rv1exec: an empty property name or value is an error' '
+	rv1exec_rejects "{\"power=\":\"0\"}" "empty name or value" &&
+	rv1exec_rejects "{\"=450\":\"0\"}" "empty name or value" &&
+	rv1exec_rejects "{\"=\":\"0\"}" "empty name or value"
+'
+
+test_expect_success 'rv1exec: an illegal character in a property value is an error' '
+	for c in "!" "&" "\u0027" "\\\"" "^" "\`" "|" "(" ")"; do
+		rv1exec_rejects "{\"power=4${c}5\":\"0\"}" "illegal character" || return 1
+	done
 '
 
 test_done

@@ -991,6 +991,12 @@ static void set_property_request_cb (flux_t *h,
     property_key = keyval.substr (0, pos);
     property_value = keyval.substr (pos + 1);
 
+    if (has_illegal_property_char (property_value)) {
+        errno = EINVAL;
+        errmsg = "Illegal character in property value";
+        goto error;
+    }
+
     // Process each resource path, skipping over and recording any path that
     // is missing instead of abandoning the paths that follow it.
     for (size_t offset = 0; offset < resource_paths.size (); offset++) {

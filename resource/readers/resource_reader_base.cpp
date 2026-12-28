@@ -127,19 +127,46 @@ error:
     return -1;
 }
 
-void resource_reader_base_t::split_property (const std::string &property,
-                                             std::string &name,
-                                             std::string &value) const
+int resource_reader_base_t::split_property (const std::string &property,
+                                            std::string &name,
+                                            std::string &value)
 {
     std::size_t pos = property.find ('=');
 
-    if (pos == std::string::npos || pos == 0 || pos == (property.size () - 1)) {
+    if (pos == std::string::npos) {
         name = property;
         value = "";
-        return;
+        return 0;
     }
     name = property.substr (0, pos);
     value = property.substr (pos + 1);
+    if (name.empty () || value.empty ()) {
+        errno = EINVAL;
+        m_err_msg += "property '" + property + "' has an empty name or value.\n";
+        return -1;
+    }
+    if (has_illegal_property_char (value)) {
+        errno = EINVAL;
+        m_err_msg += "property '" + property + "' has an illegal character in its value.\n";
+        return -1;
+    }
+    return 0;
+}
+
+int resource_reader_base_t::add_property (std::map<std::string, std::string> &properties,
+                                          const std::string &name,
+                                          const std::string &value)
+{
+    std::string &current = properties[name];
+
+    if (value.empty () || value == current)
+        return 0;
+    if (!current.empty ()) {
+        errno = EINVAL;
+        return -1;
+    }
+    current = value;
+    return 0;
 }
 
 int resource_reader_base_t::get_hostname_suffix (const std::string &hn, int64_t &id) const

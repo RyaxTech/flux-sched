@@ -779,6 +779,10 @@ int cmd_set_property (std::shared_ptr<detail::resource_query_t> &ctx,
         property_key = args[2].substr (0, pos);
         property_value = args[2].substr (pos + 1);
     }
+    if (has_illegal_property_char (property_value)) {
+        out << "Illegal character in property value." << std::endl;
+        return 0;
+    }
 
     std::map<std::string, std::vector<vtx_t>>::const_iterator it =
         ctx->db->metadata.by_path.find (resource_path);

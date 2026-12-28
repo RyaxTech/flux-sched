@@ -176,6 +176,12 @@ test_expect_success 'test with malformed inputs works' '
 	test_expect_code 3 flux ion-resource get-property /tiny0/rack0/node0 badprop
 '
 
+test_expect_success 'set-property rejects an illegal character in the value' '
+	test_expect_code 1 flux ion-resource set-property /tiny0/rack0/node0 "badprop=4|5" &&
+	flux ion-resource set-property /tiny0/rack0/node0 "badprop=4|5" | grep "Illegal character" &&
+	test_expect_code 3 flux ion-resource get-property /tiny0/rack0/node0 badprop
+'
+
 test_expect_success 'test with complex inputs works' "
 	flux ion-resource set-property /tiny0/rack0/node0 badprop==1 &&
 	flux ion-resource get-property /tiny0/rack0/node0 badprop > sp.5 &&

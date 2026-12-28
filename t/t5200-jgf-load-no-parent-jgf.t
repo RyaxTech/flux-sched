@@ -85,4 +85,21 @@ test_expect_success 'JGF nodes carry property values from R' '
 	       .metadata.properties.from_r_valued == \"42\"" property.jgf
 '
 
+# The module failure takes the broker down, so use a separate instance.
+test_expect_success 'two values for a property in R execution data is an error' '
+	jq ".execution.properties[\"from_r_valued=43\"] = \"0\"" test.R > bad.R &&
+	cat <<-EOF >bad.sh &&
+	for m in sched-fluxion-qmanager sched-fluxion-feasibility \
+		sched-fluxion-resource sched-simple; do
+		flux module remove -f \$m
+	done
+	flux resource reload bad.R &&
+	flux module load sched-fluxion-resource &&
+	sleep 30
+	EOF
+	test_must_fail flux start -Slog-stderr-level=3 sh bad.sh 2>bad.err &&
+	test_debug "cat bad.err" &&
+	grep "from_r_valued.* has more than one value on rank 0" bad.err
+'
+
 test_done

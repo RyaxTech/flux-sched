@@ -33,6 +33,12 @@ inline std::optional<double> parse_number (const std::string &s)
     return value;
 }
 
+//! True if s contains a character that RFC 20 forbids in a property value.
+inline bool has_illegal_property_char (const std::string &s)
+{
+    return s.find_first_of ("!&'\"^`|()") != std::string::npos;
+}
+
 //! A property value: the string as written and, if it is a finite number,
 //  that number. Converted once, on construction.
 class property_t {

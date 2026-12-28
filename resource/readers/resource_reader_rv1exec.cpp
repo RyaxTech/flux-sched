@@ -43,8 +43,7 @@ int resource_reader_rv1exec_t::properties_t::insert (const std::string &res_type
             return -1;
         }
     }
-    m_properties[res_type].emplace (name, value);
-    return 0;
+    return add_property (m_properties[res_type], name, value);
 }
 
 bool resource_reader_rv1exec_t::properties_t::exist (const std::string &res_type)
@@ -585,7 +584,8 @@ int resource_reader_rv1exec_t::build_pmap (json_t *properties,
             goto error;
         }
 
-        split_property (key, name, value);
+        if (split_property (key, name, value) < 0)
+            goto error;
 
         rank = idset_first (ranks);
         while (rank != IDSET_INVALID_ID) {
@@ -594,8 +594,12 @@ int resource_reader_rv1exec_t::build_pmap (json_t *properties,
             // add the property to the corresponding resource_type vertices.
             // For now, we just add the property to compute node vertices.
             if (pmap.find (rank) != pmap.end ()) {
-                if (pmap[rank].insert ("node", name, value) < 0)
+                if (pmap[rank].insert ("node", name, value) < 0) {
+                    if (errno == EINVAL)
+                        m_err_msg += "property '" + name + "' has more than one value on rank "
+                                     + std::to_string (rank) + ".\n";
                     goto error;
+                }
             } else {
                 auto res = pmap.insert (std::pair<unsigned, properties_t> (rank, properties_t ()));
                 if (!res.second) {

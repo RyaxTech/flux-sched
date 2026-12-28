@@ -53,16 +53,26 @@ int resource_reader_jgf_t::set_node_properties (json_t *properties)
             return -1;
         }
 
-        split_property (name, pname, pvalue);
+        if (split_property (name, pname, pvalue) < 0)
+            goto error;
         rank = idset_first (ranks);
         while (rank != IDSET_INVALID_ID) {
-            m_node_properties[rank].emplace (pname, pvalue);
+            if (add_property (m_node_properties[rank], pname, pvalue) < 0) {
+                m_err_msg += "property '" + pname + "' has more than one value on rank "
+                             + std::to_string (rank) + ".\n";
+                goto error;
+            }
             rank = idset_next (ranks, rank);
         }
         idset_destroy (ranks);
         ranks = nullptr;
     }
     return 0;
+
+error:
+    idset_destroy (ranks);
+    m_node_properties.clear ();
+    return -1;
 }
 
 int64_t fetch_remap_support_t::get_remapped_id () const

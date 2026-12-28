@@ -11,6 +11,7 @@
 #ifndef RESOURCE_READER_BASE_HPP
 #define RESOURCE_READER_BASE_HPP
 
+#include <map>
 #include <set>
 #include <string>
 #include <cerrno>
@@ -166,9 +167,26 @@ class resource_reader_base_t {
    protected:
     bool in_allowlist (const std::string &resource);
     int split_hostname (const std::string &hn, std::string &basename, int64_t &id) const;
-    void split_property (const std::string &property,
-                         std::string &name,
-                         std::string &value) const;
+
+    /*! Split an RFC 20 property key, NAME or NAME=VALUE, at the first '='.
+     *  value is empty if the key has no '='.
+     *
+     * \return           0 on success; -1 with errno set to EINVAL and the error
+     *                   message updated if NAME or VALUE is empty or if VALUE
+     *                   contains an illegal character.
+     */
+    int split_property (const std::string &property, std::string &name, std::string &value);
+
+    /*! Add a property split by split_property () to the properties of one
+     *  execution target. The same name may come both with and without a value;
+     *  the value is kept.
+     *
+     * \return           0 on success; -1 with errno set to EINVAL if the
+     *                   property already has a value and value is another one.
+     */
+    static int add_property (std::map<std::string, std::string> &properties,
+                             const std::string &name,
+                             const std::string &value);
     std::set<std::string> allowlist;
     std::string m_err_msg = "";
 };

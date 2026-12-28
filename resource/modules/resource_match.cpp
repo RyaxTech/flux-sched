@@ -968,7 +968,10 @@ static int grow_resource_db_jgf (std::shared_ptr<resource_ctx_t> &ctx,
             goto done;
         }
         if ((rc = jgf_reader->set_node_properties (properties)) < 0) {
-            flux_log_error (ctx->h, "%s: invalid execution properties", __FUNCTION__);
+            flux_log_error (ctx->h,
+                            "%s: invalid execution properties: %s",
+                            __FUNCTION__,
+                            ctx->reader->err_message ().c_str ());
             goto done;
         }
         // Only remap if parent has JGF - otherwise assume JGF ranks match R_lite
