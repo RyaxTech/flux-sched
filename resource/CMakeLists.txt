@@ -22,6 +22,7 @@ set(RESOURCE_HEADERS
     schema/resource_graph.hpp
     schema/infra_data.hpp
     schema/sched_data.hpp
+    schema/property.hpp
     schema/resource_base.hpp
     schema/resource_data.hpp
     schema/perf_data.hpp

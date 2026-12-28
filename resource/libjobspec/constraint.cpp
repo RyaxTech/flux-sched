@@ -16,7 +16,6 @@ extern "C" {
 
 #include <cerrno>
 #include <cstdlib>
-#include <charconv>
 #include <iostream>
 #include <string>
 
@@ -287,12 +286,10 @@ ComparisonConstraint::ComparisonConstraint (const std::string &operation, const 
         || property.find_first_of ("!&\'\"^`|()<>=") != std::string::npos)
         throw parse_error (vals, ("invalid character in property '" + property + "'").c_str ());
 
-    {
-        std::string s = obj["value"].Scalar ();
-        auto [ptr, ec] = std::from_chars (s.data (), s.data () + s.size (), target);
-        if (ec != std::errc {} || ptr != s.data () + s.size () || !std::isfinite (target))
-            throw parse_error (vals, "comparison value SHALL be a JSON number");
-    }
+    auto number = Flux::resource_model::parse_number (obj["value"].Scalar ());
+    if (!number)
+        throw parse_error (vals, "comparison value SHALL be a JSON number");
+    target = *number;
 }
 
 bool ComparisonConstraint::match (const Flux::resource_model::resource_t &r) const
