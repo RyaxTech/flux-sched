@@ -124,9 +124,7 @@ class resource_reader_rv1exec_t : public resource_reader_base_t {
    private:
     class properties_t {
        public:
-        int insert (const std::string &res_type,
-                    const std::string &name,
-                    const std::string &value);
+        int insert (const std::string &res_type, const std::string &name, const std::string &value);
         bool exist (const std::string &res_type);
         int copy (const std::string &res_type, std::map<std::string, std::string> &properties);
 

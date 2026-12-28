@@ -238,8 +238,7 @@ YAML::Node ConditionalConstraint::as_yaml () const
 
 bool ComparisonConstraint::is_comparison_operator (const std::string &op)
 {
-    return op == "lt" || op == "le" || op == "gt" || op == "ge" || op == "eq"
-           || op == "ne";
+    return op == "lt" || op == "le" || op == "gt" || op == "ge" || op == "eq" || op == "ne";
 }
 
 ComparisonConstraint::ComparisonConstraint (const std::string &operation, const YAML::Node &vals)
@@ -258,32 +257,28 @@ ComparisonConstraint::ComparisonConstraint (const std::string &operation, const 
         op = comp_op_t::NE;
 
     if (vals.size () != 1)
-        throw parse_error (
-            vals,
-            ("comparison operator '" + operation
-             + "' SHALL list exactly one conforming object")
-                .c_str ());
+        throw parse_error (vals,
+                           ("comparison operator '" + operation
+                            + "' SHALL list exactly one conforming object")
+                               .c_str ());
 
     const YAML::Node &obj = vals[0];
     if (!obj.IsMap ())
-        throw parse_error (
-            vals,
-            ("comparison operator '" + operation
-             + "' SHALL list exactly one conforming object")
-                .c_str ());
+        throw parse_error (vals,
+                           ("comparison operator '" + operation
+                            + "' SHALL list exactly one conforming object")
+                               .c_str ());
     if (obj.size () != 2 || !obj["property"] || !obj["value"])
-        throw parse_error (
-            vals,
-            ("comparison operator '" + operation
-             + "' SHALL list exactly one conforming object")
-                .c_str ());
+        throw parse_error (vals,
+                           ("comparison operator '" + operation
+                            + "' SHALL list exactly one conforming object")
+                               .c_str ());
 
     if (!obj["property"].IsScalar () || !obj["value"].IsScalar ())
         throw parse_error (vals, "comparison value SHALL be a JSON number");
 
     property = obj["property"].as<std::string> ();
-    if (property.empty ()
-        || property.find_first_of ("!&\'\"^`|()<>=") != std::string::npos)
+    if (property.empty () || property.find_first_of ("!&\'\"^`|()<>=") != std::string::npos)
         throw parse_error (vals, ("invalid character in property '" + property + "'").c_str ());
 
     auto number = Flux::resource_model::parse_number (obj["value"].Scalar ());
@@ -324,12 +319,24 @@ YAML::Node ComparisonConstraint::as_yaml () const
     obj["value"] = target;
     std::string op_str;
     switch (op) {
-        case comp_op_t::LT: op_str = "lt"; break;
-        case comp_op_t::LE: op_str = "le"; break;
-        case comp_op_t::GT: op_str = "gt"; break;
-        case comp_op_t::GE: op_str = "ge"; break;
-        case comp_op_t::EQ: op_str = "eq"; break;
-        case comp_op_t::NE: op_str = "ne"; break;
+        case comp_op_t::LT:
+            op_str = "lt";
+            break;
+        case comp_op_t::LE:
+            op_str = "le";
+            break;
+        case comp_op_t::GT:
+            op_str = "gt";
+            break;
+        case comp_op_t::GE:
+            op_str = "ge";
+            break;
+        case comp_op_t::EQ:
+            op_str = "eq";
+            break;
+        case comp_op_t::NE:
+            op_str = "ne";
+            break;
     }
     node[op_str].push_back (obj);
     return node;

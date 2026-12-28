@@ -220,12 +220,14 @@ struct match_test match_tests[] = {
     },
     {
         "comparison inside and",
-        "{\"and\": [ {\"lt\": [{\"property\": \"numeric\", \"value\": 2000}]}, {\"properties\": [\"xx\"]} ]}",
+        "{\"and\": [ {\"lt\": [{\"property\": \"numeric\", \"value\": 2000}]}, {\"properties\": "
+        "[\"xx\"]} ]}",
         true,
     },
     {
         "comparison inside or",
-        "{\"or\": [ {\"lt\": [{\"property\": \"numeric\", \"value\": 500}]}, {\"gt\": [{\"property\": \"numeric\", \"value\": 500}]} ]}",
+        "{\"or\": [ {\"lt\": [{\"property\": \"numeric\", \"value\": 500}]}, {\"gt\": "
+        "[{\"property\": \"numeric\", \"value\": 500}]} ]}",
         true,
     },
     {
@@ -343,7 +345,8 @@ struct validate_test validate_tests[] =
      },
      {
          "comparison with multiple values fails",
-         "{\"lt\": [{\"property\": \"numeric\", \"value\": 500}, {\"property\": \"numeric\", \"value\": 100}]}",
+         "{\"lt\": [{\"property\": \"numeric\", \"value\": 500}, {\"property\": \"numeric\", "
+         "\"value\": 100}]}",
          -1,
          "comparison operator 'lt' SHALL list exactly one conforming object",
      },
